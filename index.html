@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Hoàn Tiền">
+    <meta name="application-name" content="Hoàn Tiền">
+    <meta name="theme-color" content="#3182ce">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+    <link rel="manifest" href="./manifest.json">
+    <title>Hệ Thống Hoàn Tiền - Anh Điệp Studio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+            background-color: #f0f4f8;
+            color: #2d3748;
+            line-height: 1.4;
+            overscroll-behavior-y: contain;
+        }
+        @media all and (display-mode: standalone) {
+            body {
+                background-color: #ffffff;
+                padding: max(8px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom)) 0;
+            }
+            .container {
+                border-radius: 0;
+                box-shadow: none;
+                padding: 16px;
+            }
+        }
+        .container {
+            max-width: 580px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 3px solid #3182ce;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        h2 {
+            color: #1a365d;
+            font-size: 19px;
+            margin: 0;
+            letter-spacing: 0.3px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-install {
+            background: #2f855a;
+            color: #ffffff;
+            border: 1px solid #276749;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-install:hover { background: #276749; }
+        .btn-install.ready {
+            background: #2b6cb0;
+            border-color: #2c5282;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.25);
+        }
+        .guide-card {
+            background: #ffffff;
+            padding: 22px;
+            border-radius: 18px;
+            color: #2d3748;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .guide-card h3 {
+            margin: 0 0 10px;
+            font-size: 17px;
+            color: #1a365d;
+        }
+        .guide-badge {
+            display: inline-block;
+            background: #fffaf0;
+            color: #c05621;
+            border: 1px solid #fbd38d;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .guide-steps {
+            margin: 8px 0 14px;
+            padding-left: 18px;
+        }
+        .guide-steps li { margin-bottom: 6px; }
+        .btn-refresh {
+            background: #ebf8ff;
+            color: #2b6cb0;
+            border: 1px solid #bee3f8;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-refresh:hover { background: #bee3f8; }
+        .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .status-loading {
+            font-size: 12px;
+            color: #dd6b20;
+            background: #fffaf0;
+            border: 1px solid #fbd38d;
+            border-radius: 8px;
+            padding: 8px 10px;
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .status-loading.error {
+            color: #c53030;
+            background: #fff5f5;
+            border-color: #feb2b2;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #4a5568;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .label-hint {
+            font-weight: 600;
+            font-size: 12px;
+            color: #2b6cb0;
+        }
+        input, select {
+            padding: 11px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 15px;
+            background-color: #fff;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #3182ce;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+        }
+
+        .autocomplete-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #cbd5e0;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 99;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+        }
+        .suggestion-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .suggestion-item:hover {
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+        }
+
+        .quick-tags {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            background-color: #edf2f7;
+            color: #2b6cb0;
+            border: 1px solid #bee3f8;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        .tag:hover { background-color: #bee3f8; }
+        .tag.neutral {
+            color: #4a5568;
+            border-color: #cbd5e0;
+            border-radius: 6px;
+        }
+        .tag.neutral:hover { background-color: #e2e8f0; }
+
+        /* Live Preview Box */
+        .preview-box {
+            background: linear-gradient(135deg, #ebf8ff 0%, #f7fafc 100%);
+            border: 1px solid #bee3f8;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 4px;
+            margin-bottom: 12px;
+        }
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .preview-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #2b6cb0;
+            letter-spacing: 0.4px;
+        }
+        .preview-amount {
+            font-size: 20px;
+            font-weight: 800;
+            color: #e53e3e;
+        }
+        .preview-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 12px;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #3182ce;
+            transition: width 0.25s ease;
+        }
+        .preview-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-preview {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #cbd5e0;
+            background: #fff;
+            color: #2d3748;
+        }
+        .btn-preview:hover { background: #edf2f7; }
+        .btn-preview:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        button.btn-main {
+            width: 100%;
+            padding: 13px;
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button.btn-main:hover:not(:disabled) { background-color: #2b6cb0; }
+        button.btn-main:disabled {
+            background-color: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        /* Tabs */
+        .status-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 20px;
+        }
+        .tab-btn {
+            padding: 8px 4px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f7fafc;
+            color: #4a5568;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background: #3182ce;
+            color: #fff;
+            border-color: #3182ce;
+        }
+
+        .filter-section {
+            margin-top: 12px;
+            background: #f7fafc;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px dashed #cbd5e0;
+        }
+        .search-row { position: relative; }
+        .search-input {
+            padding: 10px 34px 10px 12px;
+            font-size: 14px;
+            border-radius: 8px;
+        }
+        .btn-clear-search {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .filter-footer {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .btn-reset-filter {
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+            background: #fff;
+            color: #4a5568;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .btn-secondary {
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-excel { background-color: #f0fff4; color: #22543d; border-color: #c6f6d5; }
+
+        .summary-box {
+            margin-top: 12px;
+            padding: 12px 15px;
+            background: #e6fffa;
+            border: 1px solid #b2f5ea;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            color: #00685b;
+        }
+
+        .card-list { margin-top: 14px; }
+        .empty-state {
+            text-align: center;
+            color: #718096;
+            font-size: 14px;
+            padding: 24px 12px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border: 1px dashed #cbd5e0;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+            border-left: 5px solid #cbd5e0;
+        }
+        .card.status-done { border-left-color: #48bb78; }
+        .card.status-pending { border-left-color: #ecc94b; }
+        .card.status-expired { border-left-color: #a0aec0; opacity: 0.88; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #e2e8f0;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+        .card-title {
+            font-weight: bold;
+            color: #2d3748;
+            font-size: 15px;
+            word-break: break-word;
+        }
+        .card-refund {
+            font-weight: bold;
+            color: #e53e3e;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: #718096;
+        }
+        .card-row .val {
+            color: #2d3748;
+            font-weight: 500;
+        }
+        .status-select-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #edf2f7;
+        }
+        .status-select-wrapper label { margin: 0; font-size: 12px; }
+        .select-sm {
+            padding: 5px 8px;
+            font-size: 12px;
+            width: auto;
+            border-radius: 6px;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .btn-sm {
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 1px solid #cbd5e0;
+            background-color: #edf2f7;
+            color: #4a5568;
+        }
+        .btn-sm:hover:not(:disabled) { background-color: #e2e8f0; }
+        .btn-sm:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-bill {
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+            border-color: #bee3f8;
+        }
+        .btn-bill:hover:not(:disabled) { background-color: #bee3f8; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            z-index: 999;
+        }
+        .modal-content {
+            width: 100%;
+            max-width: 390px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .invoice-wrapper {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 24px;
+            color: #2d3748;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+        }
+        .invoice-studio-header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .studio-logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #1a365d;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        .studio-sub {
+            font-size: 11px;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .invoice-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 20px;
+            color: #e53e3e;
+            background: #fff5f5;
+            padding: 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+        .invoice-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            gap: 10px;
+        }
+        .invoice-line .lbl { color: #718096; }
+        .invoice-line .val { font-weight: 600; color: #2d3748; text-align: right; }
+        .invoice-divider {
+            border-top: 2px dashed #e2e8f0;
+            margin: 14px 0;
+        }
+        .invoice-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            background: #f7fafc;
+            padding: 12px 14px;
+            border-radius: 12px;
+        }
+        .invoice-total span:first-child { color: #1a202c; }
+        .invoice-total span:last-child { color: #e53e3e; font-size: 19px; }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+        .btn-modal {
+            padding: 11px 8px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-copy-img { background-color: #2b6cb0; color: white; }
+        .btn-canvas { background-color: #234e52; color: white; }
+        .btn-close { background-color: #4a5568; color: white; }
+        .btn-full { grid-column: 1 / -1; }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: max-content;
+            max-width: calc(100vw - 32px);
+            pointer-events: none;
+        }
+        .toast {
+            background: #2d3748;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.success { background: #276749; }
+        .toast.error { background: #9b2c2c; }
+        .toast.info { background: #2b6cb0; }
+
+        @media (max-width: 460px) {
+            .form-grid { grid-template-columns: 1fr; gap: 0; }
+            .status-tabs { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-row">
+        <h2>QUẢN LÝ & TÍNH HOÀN TIỀN</h2>
+        <div class="header-actions">
+            <button type="button" id="btnInstallApp" class="btn-install" onclick="handleInstallAppClick()">📲 Cài App</button>
+            <button type="button" id="btnRefresh" class="btn-refresh" onclick="fetchDataFromSheets(true)">🔄 Làm mới</button>
+        </div>
+    </div>
+
+    <div id="loadingStatus" class="status-loading">🔄 Đang đồng bộ dữ liệu với Google Sheet...</div>
+
+    <!-- FORM NHẬP & TÍNH NHANH -->
+    <div class="form-group">
+        <label for="custName">Tên khách hàng</label>
+        <input type="text" id="custName" placeholder="Nhập tên khách (có gợi ý khách cũ)..." autocomplete="off" oninput="handleNameInput(this); updateLivePreview();">
+        <div id="autocompleteList" class="autocomplete-suggestions" style="display: none;"></div>
+    </div>
+
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="regDate">Ngày đăng ký</label>
+            <input type="text" id="regDate" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" oninput="formatDateInput(this); updateLivePreview();">
+        </div>
+
+        <div class="form-group">
+            <label for="failDate">Ngày tính lỗi / đối chiếu</label>
+            <input type="text" id="failDate" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" oninput="handleFailDateChange(this)">
+            <div class="quick-tags">
+                <span class="tag neutral" onclick="setFailDateOffset(0)">Hôm nay</span>
+                <span class="tag neutral" onclick="setFailDateOffset(-1)">Hôm qua</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="months">Thời hạn gói (Tháng)</label>
+        <input type="number" id="months" min="1" value="12" oninput="updateLivePreview()">
+        <div class="quick-tags">
+            <span class="tag" onclick="quickSelectMonths(1)">1 tháng</span>
+            <span class="tag" onclick="quickSelectMonths(3)">3 tháng</span>
+            <span class="tag" onclick="quickSelectMonths(6)">6 tháng</span>
+            <span class="tag" onclick="quickSelectMonths(12)">12 tháng</span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="price">
+            <span>Giá gốc gói cước (Rút gọn)</span>
+            <span id="pricePreviewHint" class="label-hint"></span>
+        </label>
+        <input type="number" id="price" min="1" placeholder="Ví dụ: 400 (= 400.000 đ) hoặc 1000" oninput="updateLivePreview()">
+        <div class="quick-tags">
+            <span class="tag" onclick="quickSelectPrice(250)">250</span>
+            <span class="tag" onclick="quickSelectPrice(400)">400</span>
+            <span class="tag" onclick="quickSelectPrice(450)">450</span>
+            <span class="tag" onclick="quickSelectPrice(1000)">1000</span>
+        </div>
+    </div>
+
+    <!-- XEM TRƯỚC KẾT QUẢ HOÀN TIỀN (KHÔNG CẦN ĐẨY LÊN SHEET) -->
+    <div class="preview-box" id="livePreviewBox">
+        <div class="preview-header">
+            <span class="preview-title">Tính nháp hoàn tiền</span>
+            <span class="preview-amount" id="previewRefund">0 đ</span>
+        </div>
+        <div class="preview-meta" id="previewMeta">
+            Nhập Ngày ĐK, Thời hạn và Giá gốc để xem số tiền hoàn ngay.
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="previewProgress" style="width: 0%;"></div>
+        </div>
+        <div class="preview-actions">
+            <button type="button" id="btnCopyQuote" class="btn-preview" onclick="copyPreviewQuote()" disabled>📋 Copy báo giá</button>
+            <button type="button" id="btnPreviewInvoice" class="btn-preview" onclick="openPreviewInvoice()" disabled>🧾 Xem thử biên lai</button>
+        </div>
+    </div>
+
+    <button class="btn-main" id="btnSubmit" onclick="addCustomer()" disabled>Đang đồng bộ...</button>
+
+    <!-- TABS TRẠNG THÁI -->
+    <div class="status-tabs">
+        <button type="button" class="tab-btn active" data-tab="pending" onclick="setStatusTab('pending')">⏳ Chờ (<span id="countPending">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="done" onclick="setStatusTab('done')">✅ Đã trả (<span id="countDone">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="expired" onclick="setStatusTab('expired')">⌛ Hết hạn (<span id="countExpired">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="all" onclick="setStatusTab('all')">📋 Tất cả (<span id="countAll">0</span>)</button>
+    </div>
+
+    <!-- BỘ LỌC & TÌM KIẾM -->
+    <div class="filter-section">
+        <div class="form-group" style="margin-bottom: 8px;">
+            <label>🔍 Tìm kiếm khách hàng</label>
+            <div class="search-row">
+                <input type="text" id="searchBox" class="search-input" placeholder="Tìm theo tên hoặc ngày ĐK..." oninput="handleSearchInput()">
+                <button type="button" id="btnClearSearch" class="btn-clear-search" onclick="clearSearch()" title="Xóa tìm kiếm">✕</button>
+            </div>
+        </div>
+        <div class="filter-grid">
+            <div>
+                <label style="font-size: 11px;">Từ ngày ĐK</label>
+                <input type="date" id="filterStartDate" onchange="renderCards()">
+            </div>
+            <div>
+                <label style="font-size: 11px;">Đến ngày ĐK</label>
+                <input type="date" id="filterEndDate" onchange="renderCards()">
+            </div>
+        </div>
+        <div class="filter-footer">
+            <div style="flex: 1;">
+                <label style="font-size: 11px;">Sắp xếp theo</label>
+                <select id="sortOption" onchange="renderCards()" style="padding: 8px; font-size: 13px;">
+                    <option value="regDateDesc">Ngày ĐK: Mới nhất trước</option>
+                    <option value="regDateAsc">Ngày ĐK: Cũ nhất trước</option>
+                    <option value="refundDesc">Số tiền hoàn: Cao đến thấp</option>
+                    <option value="refundAsc">Số tiền hoàn: Thấp đến cao</option>
+                    <option value="daysAsc">Số ngày còn lại: Ít đến nhiều</option>
+                    <option value="daysDesc">Số ngày còn lại: Nhiều đến ít</option>
+                    <option value="nameAsc">Tên khách: A-Z</option>
+                </select>
+            </div>
+            <button type="button" class="btn-reset-filter" onclick="resetFilters()">Xóa lọc</button>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button type="button" class="btn-secondary btn-excel" onclick="exportToCSV()">📊 Xuất CSV (theo bộ lọc)</button>
+    </div>
+
+    <div class="summary-box" id="totalSummary">
+        0 khách • Tổng hoàn trả: 0 đ
+    </div>
+
+    <div class="card-list" id="cardContainer"></div>
+</div>
+
+<!-- MODAL BIÊN LAI -->
+<div class="modal" id="invoiceModal" onclick="handleModalBackdropClick(event)">
+    <div class="modal-content">
+        <div class="invoice-wrapper" id="invoiceCaptureTarget">
+            <div class="invoice-studio-header">
+                <div class="studio-logo">Hoàn Tiền</div>
+                <div class="studio-sub">Dịch vụ hỗ trợ phần mềm & tài khoản</div>
+            </div>
+            <div class="invoice-title">BIÊN LAI HOÀN TRẢ CHI PHÍ</div>
+            <div class="invoice-line"><span class="lbl">Khách hàng:</span><span id="invName" class="val">-</span></div>
+            <div class="invoice-line"><span class="lbl">Ngày Đăng Ký:</span><span id="invReg" class="val">-</span></div>
+            <div class="invoice-line"><span class="lbl">Thời hạn gói:</span><span id="invMonths" class="val">-</span></div>
+            <div class="invoice-line"><span class="lbl">Ngày tính lỗi:</span><span id="invFail" class="val">-</span></div>
+            <div class="invoice-line"><span class="lbl">Giá gốc:</span><span id="invPrice" class="val">-</span></div>
+            <div class="invoice-divider"></div>
+            <div class="invoice-line"><span class="lbl">Số ngày còn lại:</span><span id="invDays" class="val" style="color: #2b6cb0;">-</span></div>
+            <div class="invoice-divider"></div>
+            <div class="invoice-total"><span>SỐ TIỀN HOÀN TRẢ:</span><span id="invRefund">0 đ</span></div>
+        </div>
+
+        <div class="modal-buttons">
+            <button type="button" id="btnCopyImage" class="btn-modal btn-copy-img" onclick="copyInvoiceImage()">📋 COPY ẢNH</button>
+            <button type="button" class="btn-modal btn-canvas" onclick="downloadInvoiceImage()">💾 TẢI ẢNH</button>
+            <button type="button" class="btn-modal btn-close btn-full" onclick="closeInvoice()">ĐÓNG</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL HƯỚNG DẪN CÀI APP -->
+<div class="modal" id="installGuideModal" onclick="if (event.target === this) closeInstallGuide()">
+    <div class="modal-content">
+        <div class="guide-card">
+            <h3>📲 Đưa ứng dụng ra màn hình nền</h3>
+            <div id="installGuideContent"></div>
+            <button type="button" class="btn-modal btn-close" style="width: 100%;" onclick="closeInstallGuide()">ĐÃ HIỂU</button>
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwlYonAOFW2sP3AXQPJXMi7OaOEq5CWD9AnahKwse7Xx3sFcm-CcVDQZ4k-gILKL0pm/exec';
+
+    const DAYS_PER_MONTH = 30.4167;
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+    let rawDataList = [];
+    let activeStatusTab = 'pending';
+    let currentActiveCalculatedItem = null;
+    let renderCardsDebounceTimer = null;
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW register:', err));
+        });
+    }
+
+    function isStandaloneApp() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true;
+    }
+
+    function updateInstallButtonVisibility() {
+        const btn = document.getElementById('btnInstallApp');
+        if (!btn) return;
+        if (isStandaloneApp()) {
+            btn.style.display = 'none';
+            return;
+        }
+        btn.style.display = 'inline-block';
+        if (deferredInstallPrompt) {
+            btn.classList.add('ready');
+            btn.innerText = '📲 Cài ngay';
+        } else {
+            btn.classList.remove('ready');
+            btn.innerText = '📲 Cài App';
+        }
+    }
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', function() {
+        deferredInstallPrompt = null;
+        updateInstallButtonVisibility();
+        closeInstallGuide();
+        showToast('✅ Đã cài Hoàn Tiền ra màn hình nền!', 'success', 3500);
+    });
+
+    function handleInstallAppClick() {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice
+                .then(choice => {
+                    if (choice && choice.outcome === 'accepted') {
+                        showToast('⏳ Đang cài đặt ứng dụng ra màn hình nền...', 'info');
+                    }
+                    deferredInstallPrompt = null;
+                    updateInstallButtonVisibility();
+                })
+                .catch(err => {
+                    console.warn('Install prompt error:', err);
+                    openInstallGuideModal();
+                });
+            return;
+        }
+        openInstallGuideModal();
+    }
+
+    function openInstallGuideModal() {
+        const contentEl = document.getElementById('installGuideContent');
+        const ua = navigator.userAgent || '';
+        const proto = window.location.protocol;
+        const isLocalFile = proto === 'file:' || proto === 'content:';
+        const isInAppBrowser = /Zalo|FBAN|FBAV|Messenger|Instagram|Line|MicroMessenger|Telegram/i.test(ua);
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+        let html = '';
+        if (isLocalFile) {
+            html = `
+                <div class="guide-badge">⚠️ Đang mở file trực tiếp trong máy (${escapeHtml(proto)})</div>
+                <p style="margin:0 0 8px;">Android không cho phép tự cài app khi mở từ bộ nhớ máy.</p>
+                <ol class="guide-steps">
+                    <li>Up thư mục chứa <code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code> và 2 file icon lên <b>GitHub Pages</b> để lấy link <code>https://...</code>.</li>
+                    <li>Mở link đó bằng <b>Chrome</b> trên Android rồi bấm nút <b>📲 Cài ngay</b>.</li>
+                </ol>
+            `;
+        } else if (isInAppBrowser) {
+            html = `
+                <div class="guide-badge">⚠️ Đang mở trong trình duyệt Zalo / Messenger</div>
+                <p style="margin:0 0 8px;">Trình duyệt tích hợp không hỗ trợ cài app ra màn hình nền.</p>
+                <ol class="guide-steps">
+                    <li>Bấm dấu <b>3 chấm (⋮)</b> ở góc trên màn hình.</li>
+                    <li>Chọn <b>Mở bằng trình duyệt / Mở bằng Chrome</b>.</li>
+                    <li>Sau khi sang Chrome, bấm lại nút <b>📲 Cài App</b> (hoặc <b>⋮ → Cài đặt ứng dụng</b>).</li>
+                </ol>
+            `;
+        } else if (isIOS) {
+            html = `
+                <div class="guide-badge">📱 Hướng dẫn cho iPhone / iPad (Safari)</div>
+                <ol class="guide-steps">
+                    <li>Mở trang bằng trình duyệt <b>Safari</b>.</li>
+                    <li>Bấm biểu tượng <b>Chia sẻ (⎋)</b> ở thanh dưới cùng.</li>
+                    <li>Cuộn xuống chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>.</li>
+                </ol>
+            `;
+        } else {
+            html = `
+                <div class="guide-badge">🌐 Cách thêm trên trình duyệt Android</div>
+                <p style="margin:0 0 8px;">Nếu nút cài nhanh chưa hiện (hoặc bạn đã từ chối trước đó), hãy làm 2 bước sau:</p>
+                <ol class="guide-steps">
+                    <li>Bấm dấu <b>3 chấm (⋮)</b> góc trên phải của Chrome (hoặc <b>≡</b> trên Samsung Internet).</li>
+                    <li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b> → bấm <b>Cài đặt / Thêm</b>.</li>
+                </ol>
+            `;
+        }
+
+        contentEl.innerHTML = html;
+        document.getElementById('installGuideModal').style.display = 'flex';
+    }
+
+    function closeInstallGuide() {
+        document.getElementById('installGuideModal').style.display = 'none';
+    }
+
+    updateInstallButtonVisibility();
+
+    window.onload = function() {
+        updateInstallButtonVisibility();
+        setFailDateOffset(0);
+        updateLivePreview();
+        fetchDataFromSheets(false);
+    };
+
+    document.addEventListener('click', function(e) {
+        const listDiv = document.getElementById('autocompleteList');
+        const nameInput = document.getElementById('custName');
+        if (e.target !== nameInput && !listDiv.contains(e.target)) {
+            listDiv.style.display = 'none';
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeInvoice();
+            closeInstallGuide();
+            document.getElementById('autocompleteList').style.display = 'none';
+        }
+    });
+
+    function showToast(message, type = 'info', duration = 2800) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerText = message;
+        container.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 220);
+        }, duration);
+    }
+
+    function setFailDateOffset(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        document.getElementById('failDate').value = `${dd}/${mm}/${yyyy}`;
+        updateLivePreview();
+        renderCards();
+    }
+
+    function handleFailDateChange(input) {
+        formatDateInput(input);
+        updateLivePreview();
+        if (input.value.length === 10 && parseDateStr(input.value)) {
+            renderCards();
+        }
+    }
+
+    function quickSelectMonths(m) {
+        document.getElementById('months').value = m;
+        updateLivePreview();
+    }
+
+    function quickSelectPrice(amount) {
+        document.getElementById('price').value = amount;
+        updateLivePreview();
+    }
+
+    function standardizeDateStr(str) {
+        if (!str) return '';
+        str = String(str).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+            const [y, m, d] = str.split('-');
+            return `${d}/${m}/${y}`;
+        }
+        if (str.includes('GMT') || str.includes('T')) {
+            const d = new Date(str);
+            if (!isNaN(d.getTime())) {
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const yyyy = d.getFullYear();
+                return `${dd}/${mm}/${yyyy}`;
+            }
+        }
+        return str;
+    }
+
+    function formatDateInput(input) {
+        let value = input.value.replace(/\D/g, '');
+        if (value.length > 2 && value.length <= 4) {
+            value = value.slice(0, 2) + '/' + value.slice(2);
+        } else if (value.length > 4) {
+            value = value.slice(0, 2) + '/' + value.slice(2, 4) + '/' + value.slice(4, 8);
+        }
+        input.value = value;
+    }
+
+    function parseDateStr(str) {
+        if (!str) return null;
+        const clean = str.trim();
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+            const [y, m, d] = clean.split('-').map(Number);
+            return buildValidatedLocalDate(y, m, d);
+        }
+
+        const parts = clean.split(/[\/\-\.]/);
+        if (parts.length !== 3) return null;
+
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10);
+        const year = parseInt(parts[2], 10);
+        return buildValidatedLocalDate(year, month, day);
+    }
+
+    function buildValidatedLocalDate(year, month, day) {
+        if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+        if (month < 1 || month > 12 || year < 1000 || year > 9999) return null;
+        const date = new Date(year, month - 1, day);
+        if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+            return null;
+        }
+        return date;
+    }
+
+    function formatDateObj(date) {
+        if (!date || isNaN(date.getTime())) return '-';
+        const dd = String(date.getDate()).padStart(2, '0');
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        return `${dd}/${mm}/${date.getFullYear()}`;
+    }
+
+    function formatVND(num) {
+        const safeNum = Number.isFinite(num) ? num : 0;
+        return safeNum.toLocaleString('vi-VN') + ' đ';
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function handleSearchInput() {
+        const val = document.getElementById('searchBox').value;
+        document.getElementById('btnClearSearch').style.display = val ? 'flex' : 'none';
+        clearTimeout(renderCardsDebounceTimer);
+        renderCardsDebounceTimer = setTimeout(renderCards, 200);
+    }
+
+    function clearSearch() {
+        document.getElementById('searchBox').value = '';
+        document.getElementById('btnClearSearch').style.display = 'none';
+        renderCards();
+    }
+
+    function resetFilters() {
+        document.getElementById('searchBox').value = '';
+        document.getElementById('btnClearSearch').style.display = 'none';
+        document.getElementById('filterStartDate').value = '';
+        document.getElementById('filterEndDate').value = '';
+        document.getElementById('sortOption').value = 'regDateDesc';
+        renderCards();
+    }
+
+    function setStatusTab(tab) {
+        activeStatusTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        renderCards();
+    }
+
+    function handleNameInput(input) {
+        const text = input.value.toLowerCase().trim();
+        const listDiv = document.getElementById('autocompleteList');
+        listDiv.innerHTML = '';
+
+        if (!text) {
+            listDiv.style.display = 'none';
+            return;
+        }
+
+        const seen = new Set();
+        const matches = rawDataList.filter(item => {
+            const n = (item.name || '').toLowerCase();
+            if (n.includes(text) && !seen.has(n)) {
+                seen.add(n);
+                return true;
+            }
+            return false;
+        }).slice(0, 6);
+
+        if (matches.length === 0) {
+            listDiv.style.display = 'none';
+            return;
+        }
+
+        matches.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'suggestion-item';
+            div.innerText = `${item.name} (${item.months}T - Giá: ${item.price} - ĐK: ${standardizeDateStr(item.regDateStr)})`;
+            div.onclick = function() {
+                document.getElementById('custName').value = item.name;
+                document.getElementById('regDate').value = standardizeDateStr(item.regDateStr);
+                document.getElementById('months').value = item.months;
+                document.getElementById('price').value = item.price;
+                listDiv.style.display = 'none';
+                updateLivePreview();
+            };
+            listDiv.appendChild(div);
+        });
+        listDiv.style.display = 'block';
+    }
+
+    function fetchDataFromSheets(isManualRefresh) {
+        const refreshBtn = document.getElementById('btnRefresh');
+        const statusEl = document.getElementById('loadingStatus');
+        refreshBtn.disabled = true;
+        statusEl.className = 'status-loading';
+        statusEl.style.display = 'block';
+        statusEl.innerText = '🔄 Đang đồng bộ dữ liệu với Google Sheet...';
+
+        fetch(SCRIPT_URL)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                rawDataList = Array.isArray(data) ? data : [];
+                renderCards();
+                statusEl.style.display = 'none';
+                const submitBtn = document.getElementById('btnSubmit');
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Tính & Đẩy lên Sheet';
+                if (isManualRefresh) showToast('Đã đồng bộ dữ liệu mới nhất!', 'success');
+            })
+            .catch(err => {
+                console.error(err);
+                statusEl.className = 'status-loading error';
+                statusEl.innerText = '❌ Lỗi kết nối Google Sheet! Bạn vẫn có thể tính nháp ở trên.';
+                if (isManualRefresh) showToast('Không thể đồng bộ Google Sheet!', 'error');
+            })
+            .finally(() => {
+                refreshBtn.disabled = false;
+            });
+    }
+
+    function normalizePrice(raw) {
+        const p = parseFloat(raw);
+        if (!Number.isFinite(p) || p <= 0) return 0;
+        return p < 10000 ? p * 1000 : p;
+    }
+
+    function calculateRefundLogic(item, failDateStr) {
+        const cleanRegDate = standardizeDateStr(item.regDateStr);
+        const dateStart = parseDateStr(cleanRegDate);
+        const dateFail = parseDateStr(failDateStr);
+        const months = parseFloat(item.months);
+        const realPrice = normalizePrice(item.price);
+
+        if (!dateStart || !dateFail || !Number.isFinite(months) || months <= 0) {
+            return {
+                valid: false,
+                daysUsed: 0,
+                daysRemaining: 0,
+                totalPackageDays: 0,
+                refund: 0,
+                realPrice: realPrice,
+                formattedRegDate: cleanRegDate,
+                expiryDateStr: '-',
+                rawDateObj: dateStart
+            };
+        }
+
+        const totalPackageDays = Math.round(months * DAYS_PER_MONTH);
+        if (totalPackageDays <= 0) {
+            return {
+                valid: false,
+                daysUsed: 0,
+                daysRemaining: 0,
+                totalPackageDays: 0,
+                refund: 0,
+                realPrice: realPrice,
+                formattedRegDate: cleanRegDate,
+                expiryDateStr: '-',
+                rawDateObj: dateStart
+            };
+        }
+
+        const utcStart = Date.UTC(dateStart.getFullYear(), dateStart.getMonth(), dateStart.getDate());
+        const utcFail = Date.UTC(dateFail.getFullYear(), dateFail.getMonth(), dateFail.getDate());
+        const rawDaysUsed = Math.round((utcFail - utcStart) / MS_PER_DAY);
+
+        const expiryDate = new Date(dateStart.getFullYear(), dateStart.getMonth(), dateStart.getDate() + totalPackageDays);
+        const expiryDateStr = formatDateObj(expiryDate);
+
+        if (rawDaysUsed < 0) {
+            return {
+                valid: false,
+                beforeStart: true,
+                daysUsed: 0,
+                daysRemaining: totalPackageDays,
+                totalPackageDays: totalPackageDays,
+                refund: 0,
+                realPrice: realPrice,
+                formattedRegDate: cleanRegDate,
+                expiryDateStr: expiryDateStr,
+                rawDateObj: dateStart
+            };
+        }
+
+        let daysRemaining = totalPackageDays - rawDaysUsed;
+        let refundAmount = 0;
+
+        if (daysRemaining > 0 && realPrice > 0) {
+            refundAmount = Math.round((realPrice / totalPackageDays) * daysRemaining);
+        } else {
+            daysRemaining = 0;
+            refundAmount = 0;
+        }
+
+        return {
+            valid: true,
+            daysUsed: Math.min(rawDaysUsed, totalPackageDays),
+            daysRemaining: daysRemaining,
+            totalPackageDays: totalPackageDays,
+            refund: refundAmount,
+            realPrice: realPrice,
+            formattedRegDate: cleanRegDate,
+            expiryDateStr: expiryDateStr,
+            rawDateObj: dateStart
+        };
+    }
+
+    function getFormDraft() {
+        const name = document.getElementById('custName').value.trim() || 'Khách hàng';
+        const regDateStr = document.getElementById('regDate').value.trim();
+        const months = parseFloat(document.getElementById('months').value);
+        const price = parseFloat(document.getElementById('price').value);
+        const failDateStr = document.getElementById('failDate').value.trim();
+
+        const calc = calculateRefundLogic({ regDateStr, months, price }, failDateStr);
+        return { name, regDateStr, months, price, failDateStr, calc };
+    }
+
+    function updateLivePreview() {
+        const rawPrice = parseFloat(document.getElementById('price').value);
+        const priceHint = document.getElementById('pricePreviewHint');
+        if (Number.isFinite(rawPrice) && rawPrice > 0) {
+            priceHint.innerText = `→ ${formatVND(normalizePrice(rawPrice))}`;
+        } else {
+            priceHint.innerText = '';
+        }
+
+        const draft = getFormDraft();
+        const { calc } = draft;
+        const refundEl = document.getElementById('previewRefund');
+        const metaEl = document.getElementById('previewMeta');
+        const progressEl = document.getElementById('previewProgress');
+        const btnCopy = document.getElementById('btnCopyQuote');
+        const btnInv = document.getElementById('btnPreviewInvoice');
+
+        if (calc.beforeStart) {
+            refundEl.innerText = '0 đ';
+            metaEl.innerText = '⚠️ Ngày tính lỗi đang nhỏ hơn ngày đăng ký.';
+            progressEl.style.width = '0%';
+            btnCopy.disabled = true;
+            btnInv.disabled = true;
+            return;
+        }
+
+        if (!calc.valid || calc.realPrice <= 0) {
+            refundEl.innerText = '0 đ';
+            metaEl.innerText = 'Nhập Ngày ĐK (DD/MM/YYYY), Thời hạn và Giá gốc để xem kết quả ngay.';
+            progressEl.style.width = '0%';
+            btnCopy.disabled = true;
+            btnInv.disabled = true;
+            return;
+        }
+
+        refundEl.innerText = formatVND(calc.refund);
+        const usedPct = Math.min(100, Math.round((calc.daysUsed / calc.totalPackageDays) * 100));
+        progressEl.style.width = `${usedPct}%`;
+        metaEl.innerHTML = `
+            <span>Đã dùng: <b>${calc.daysUsed}/${calc.totalPackageDays} ngày</b></span>
+            <span>Còn lại: <b style="color:#2b6cb0">${calc.daysRemaining} ngày</b></span>
+            <span>Hết hạn: <b>${calc.expiryDateStr}</b></span>
+        `;
+        btnCopy.disabled = false;
+        btnInv.disabled = false;
+    }
+
+    function buildCustomerQuoteText(info) {
+        return [
+            `Thông tin hoàn tiền gói của ${info.name}:`,
+            `- Ngày đăng ký: ${info.regDateStr}`,
+            `- Thời hạn gói: ${info.months} tháng (Giá gốc: ${formatVND(info.price)})`,
+            `- Ngày tính hoàn: ${info.failDateStr}`,
+            `- Số ngày còn lại: ${info.daysRemaining} ngày`,
+            `=> Số tiền hoàn trả: ${formatVND(info.refund)}`
+        ].join('\n');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => showToast(successMsg, 'success'))
+                .catch(() => fallbackCopyText(text, successMsg));
+        } else {
+            fallbackCopyText(text, successMsg);
+        }
+    }
+
+    function fallbackCopyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showToast(successMsg, 'success');
+        } catch (err) {
+            showToast('Không thể tự động copy, vui lòng copy thủ công.', 'error');
+        }
+        document.body.removeChild(ta);
+    }
+
+    function copyPreviewQuote() {
+        const draft = getFormDraft();
+        if (!draft.calc.valid || draft.calc.realPrice <= 0) return;
+        const text = buildCustomerQuoteText({
+            name: draft.name,
+            regDateStr: draft.calc.formattedRegDate,
+            months: draft.months,
+            failDateStr: draft.failDateStr,
+            price: draft.calc.realPrice,
+            daysRemaining: draft.calc.daysRemaining,
+            refund: draft.calc.refund
+        });
+        copyTextToClipboard(text, '📋 Đã copy báo giá gửi khách!');
+    }
+
+    function copyCardQuote(index) {
+        const failDateVal = document.getElementById('failDate').value.trim();
+        const item = rawDataList[index];
+        if (!item) return;
+        const calc = calculateRefundLogic(item, failDateVal);
+        const text = buildCustomerQuoteText({
+            name: item.name || 'Khách hàng',
+            regDateStr: calc.formattedRegDate,
+            months: item.months,
+            failDateStr: failDateVal,
+            price: calc.realPrice,
+            daysRemaining: calc.daysRemaining,
+            refund: calc.refund
+        });
+        copyTextToClipboard(text, `📋 Đã copy báo giá của ${item.name}!`);
+    }
+
+    function openPreviewInvoice() {
+        const draft = getFormDraft();
+        if (!draft.calc.valid || draft.calc.realPrice <= 0) return;
+        openInvoiceModalWithData({
+            name: draft.name,
+            regDateStr: draft.calc.formattedRegDate,
+            months: draft.months,
+            failDateStr: draft.failDateStr,
+            price: draft.calc.realPrice,
+            daysRemaining: draft.calc.daysRemaining,
+            refund: draft.calc.refund
+        });
+    }
+
+    function changePaymentStatus(index, newStatus) {
+        const item = rawDataList[index];
+        if (!item) return;
+        const prevStatus = item.status || 'Chờ xử lý';
+        item.status = newStatus;
+
+        const calculated = calculateRefundLogic(item, document.getElementById('failDate').value.trim());
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'updateStatus',
+                name: item.name,
+                regDateStr: item.regDateStr,
+                formattedRegDate: calculated.formattedRegDate,
+                status: newStatus
+            })
+        })
+            .then(() => {
+                renderCards();
+                if (newStatus === 'Đã trả tiền') {
+                    showToast(`✅ Đã chuyển "${item.name}" sang tab Đã trả!`, 'success');
+                } else {
+                    showToast(`⏳ Đã chuyển "${item.name}" về Chờ xử lý.`, 'info');
+                }
+            })
+            .catch(err => {
+                console.error('Lỗi cập nhật:', err);
+                item.status = prevStatus;
+                renderCards();
+                showToast('❌ Lỗi cập nhật trạng thái lên Sheet!', 'error');
+            });
+    }
+
+    function addCustomer() {
+        const name = document.getElementById('custName').value.trim();
+        const regDateVal = document.getElementById('regDate').value.trim();
+        const months = parseInt(document.getElementById('months').value, 10);
+        const priceInput = parseFloat(document.getElementById('price').value);
+        const failDateVal = document.getElementById('failDate').value.trim();
+
+        if (!name || !regDateVal || isNaN(months) || isNaN(priceInput) || !failDateVal) {
+            showToast('Vui lòng nhập đủ thông tin!', 'error');
+            return;
+        }
+        if (months <= 0) {
+            showToast('Thời hạn gói phải lớn hơn 0!', 'error');
+            return;
+        }
+        if (priceInput <= 0) {
+            showToast('Giá gốc gói cước phải lớn hơn 0!', 'error');
+            return;
+        }
+        const parsedReg = parseDateStr(regDateVal);
+        const parsedFail = parseDateStr(failDateVal);
+        if (!parsedReg) {
+            showToast('Ngày đăng ký không hợp lệ (DD/MM/YYYY)!', 'error');
+            return;
+        }
+        if (!parsedFail) {
+            showToast('Ngày tính lỗi không hợp lệ (DD/MM/YYYY)!', 'error');
+            return;
+        }
+        if (parsedFail < parsedReg) {
+            showToast('Ngày tính lỗi không được nhỏ hơn ngày đăng ký!', 'error');
+            return;
+        }
+
+        const newRawItem = {
+            name: name,
+            regDateStr: standardizeDateStr(regDateVal),
+            months: months,
+            price: priceInput,
+            status: 'Chờ xử lý'
+        };
+
+        const submitBtn = document.getElementById('btnSubmit');
+        submitBtn.disabled = true;
+        submitBtn.innerText = '⏳ Đang lưu lên Sheet...';
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(newRawItem)
+        })
+            .then(() => {
+                rawDataList.unshift(newRawItem);
+                clearSearch();
+                renderCards();
+                showToast(`✅ Đã lưu "${newRawItem.name}" lên Sheet!`, 'success');
+
+                document.getElementById('custName').value = '';
+                document.getElementById('regDate').value = '';
+                document.getElementById('price').value = '';
+                updateLivePreview();
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('❌ Lỗi kết nối khi lưu Sheet!', 'error');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Tính & Đẩy lên Sheet';
+            });
+    }
+
+    function showInvoice(index) {
+        const failDateVal = document.getElementById('failDate').value.trim();
+        const rawItem = rawDataList[index];
+        if (!rawItem) return;
+        const calculated = calculateRefundLogic(rawItem, failDateVal);
+
+        openInvoiceModalWithData({
+            name: rawItem.name,
+            regDateStr: calculated.formattedRegDate,
+            months: rawItem.months,
+            failDateStr: failDateVal,
+            price: calculated.realPrice,
+            daysRemaining: calculated.daysRemaining,
+            refund: calculated.refund
+        });
+    }
+
+    function openInvoiceModalWithData(itemInfo) {
+        currentActiveCalculatedItem = itemInfo;
+        document.getElementById('invName').innerText = (itemInfo.name || '').toUpperCase();
+        document.getElementById('invReg').innerText = itemInfo.regDateStr;
+        document.getElementById('invMonths').innerText = itemInfo.months + ' tháng';
+        document.getElementById('invFail').innerText = itemInfo.failDateStr;
+        document.getElementById('invPrice').innerText = formatVND(itemInfo.price);
+        document.getElementById('invDays').innerText = itemInfo.daysRemaining + ' ngày';
+        document.getElementById('invRefund').innerText = formatVND(itemInfo.refund);
+        document.getElementById('invoiceModal').style.display = 'flex';
+    }
+
+    function closeInvoice() {
+        document.getElementById('invoiceModal').style.display = 'none';
+    }
+
+    function handleModalBackdropClick(e) {
+        if (e.target === document.getElementById('invoiceModal')) {
+            closeInvoice();
+        }
+    }
+
+    function copyInvoiceImage() {
+        if (!currentActiveCalculatedItem) return;
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+            showToast('Trình duyệt không hỗ trợ copy ảnh trực tiếp, hãy dùng "TẢI ẢNH".', 'error', 3500);
+            return;
+        }
+        const btn = document.getElementById('btnCopyImage');
+        const originalText = btn.innerText;
+        btn.disabled = true;
+        btn.innerText = '⏳ Đang chụp...';
+
+        const target = document.getElementById('invoiceCaptureTarget');
+        html2canvas(target, { scale: 3, backgroundColor: '#ffffff', useCORS: true })
+            .then(canvas => new Promise((resolve, reject) => {
+                canvas.toBlob(blob => {
+                    if (!blob) reject(new Error('Không tạo được ảnh.'));
+                    else resolve(blob);
+                }, 'image/png');
+            }))
+            .then(blob => navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]))
+            .then(() => {
+                showToast('📋 Đã copy ảnh biên lai! Dán thẳng vào Zalo/Messenger.', 'success', 3200);
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Không thể copy ảnh trực tiếp, hãy bấm "TẢI ẢNH".', 'error', 3500);
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = originalText;
+            });
+    }
+
+    function downloadInvoiceImage() {
+        if (!currentActiveCalculatedItem) return;
+        const target = document.getElementById('invoiceCaptureTarget');
+        html2canvas(target, { scale: 3, backgroundColor: '#ffffff', useCORS: true })
+            .then(canvas => {
+                const imageLink = document.createElement('a');
+                imageLink.download = `HoaDon_HoanTien_${currentActiveCalculatedItem.name.replace(/\s+/g, '_')}.png`;
+                imageLink.href = canvas.toDataURL('image/png');
+                imageLink.click();
+                showToast('💾 Đã tải ảnh biên lai!', 'success');
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('❌ Lỗi khi xuất ảnh!', 'error');
+            });
+    }
+
+    function getFilteredRecords() {
+        const failDateVal = document.getElementById('failDate').value.trim();
+        const keyword = document.getElementById('searchBox').value.toLowerCase().trim();
+
+        const fStartVal = document.getElementById('filterStartDate').value;
+        const fEndVal = document.getElementById('filterEndDate').value;
+        const filterStart = fStartVal ? parseDateStr(fStartVal) : null;
+        const filterEnd = fEndVal ? parseDateStr(fEndVal) : null;
+        if (filterStart) filterStart.setHours(0, 0, 0, 0);
+        if (filterEnd) filterEnd.setHours(23, 59, 59, 999);
+
+        const sortOption = document.getElementById('sortOption').value;
+
+        const counts = { pending: 0, done: 0, expired: 0, all: 0 };
+        const filteredItems = [];
+
+        rawDataList.forEach((item, index) => {
+            const calculated = calculateRefundLogic(item, failDateVal);
+            const itemStatus = item.status || 'Chờ xử lý';
+            const isDone = itemStatus === 'Đã trả tiền';
+            const isExpired = !isDone && calculated.daysRemaining <= 0;
+            const isPending = !isDone && calculated.daysRemaining > 0;
+
+            const nameMatch = (item.name || '').toLowerCase().includes(keyword);
+            const dateStrMatch = (calculated.formattedRegDate || '').toLowerCase().includes(keyword);
+            const matchesKeyword = keyword === '' || nameMatch || dateStrMatch;
+
+            let matchesDateRange = true;
+            if (calculated.rawDateObj) {
+                if (filterStart && calculated.rawDateObj < filterStart) matchesDateRange = false;
+                if (filterEnd && calculated.rawDateObj > filterEnd) matchesDateRange = false;
+            } else if (filterStart || filterEnd) {
+                matchesDateRange = false;
+            }
+
+            if (matchesKeyword && matchesDateRange) {
+                counts.all++;
+                if (isPending) counts.pending++;
+                if (isDone) counts.done++;
+                if (isExpired) counts.expired++;
+
+                const matchesTab =
+                    activeStatusTab === 'all' ||
+                    (activeStatusTab === 'pending' && isPending) ||
+                    (activeStatusTab === 'done' && isDone) ||
+                    (activeStatusTab === 'expired' && isExpired);
+
+                if (matchesTab) {
+                    filteredItems.push({ item, index, calculated, itemStatus, isDone, isExpired });
+                }
+            }
+        });
+
+        filteredItems.sort((a, b) => {
+            switch (sortOption) {
+                case 'regDateAsc':
+                    return (a.calculated.rawDateObj || 0) - (b.calculated.rawDateObj || 0);
+                case 'refundDesc':
+                    return b.calculated.refund - a.calculated.refund;
+                case 'refundAsc':
+                    return a.calculated.refund - b.calculated.refund;
+                case 'daysAsc':
+                    return a.calculated.daysRemaining - b.calculated.daysRemaining;
+                case 'daysDesc':
+                    return b.calculated.daysRemaining - a.calculated.daysRemaining;
+                case 'nameAsc':
+                    return (a.item.name || '').localeCompare(b.item.name || '', 'vi');
+                case 'regDateDesc':
+                default:
+                    return (b.calculated.rawDateObj || 0) - (a.calculated.rawDateObj || 0);
+            }
+        });
+
+        return { filteredItems, counts };
+    }
+
+    function renderCards() {
+        const container = document.getElementById('cardContainer');
+        container.innerHTML = '';
+
+        const { filteredItems, counts } = getFilteredRecords();
+
+        document.getElementById('countPending').innerText = counts.pending;
+        document.getElementById('countDone').innerText = counts.done;
+        document.getElementById('countExpired').innerText = counts.expired;
+        document.getElementById('countAll').innerText = counts.all;
+
+        let grandTotal = 0;
+
+        if (filteredItems.length === 0) {
+            container.innerHTML = `<div class="empty-state">Không có khách hàng nào trong mục này.</div>`;
+        } else {
+            filteredItems.forEach(({ item, index, calculated, itemStatus, isDone, isExpired }) => {
+                grandTotal += calculated.refund;
+
+                const statusClass = isDone ? 'status-done' : (isExpired ? 'status-expired' : 'status-pending');
+                const daysText = isExpired
+                    ? '<span class="val" style="color:#a0aec0; font-weight:bold;">Hết hạn (0 ngày)</span>'
+                    : `<span class="val" style="font-weight:bold; color:#2b6cb0">${calculated.daysRemaining}/${calculated.totalPackageDays} ngày</span>`;
+
+                const card = document.createElement('div');
+                card.className = `card ${statusClass}`;
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">${escapeHtml(item.name) || 'Khách ẩn danh'}</div>
+                        <div class="card-refund">${formatVND(calculated.refund)}</div>
+                    </div>
+                    <div class="card-row"><span>Ngày ĐK → Hết hạn:</span><span class="val">${escapeHtml(calculated.formattedRegDate)} → ${escapeHtml(calculated.expiryDateStr)}</span></div>
+                    <div class="card-row"><span>Giá gốc quy đổi:</span><span class="val">${formatVND(calculated.realPrice)} (${escapeHtml(item.months)}T)</span></div>
+                    <div class="card-row"><span>Số ngày còn lại:</span>${daysText}</div>
+
+                    <div class="status-select-wrapper">
+                        <label>Trạng thái:</label>
+                        <select class="select-sm" onchange="changePaymentStatus(${index}, this.value)">
+                            <option value="Chờ xử lý" ${itemStatus === 'Chờ xử lý' ? 'selected' : ''}>⏳ Chờ xử lý</option>
+                            <option value="Đã trả tiền" ${itemStatus === 'Đã trả tiền' ? 'selected' : ''}>✅ Đã trả tiền</option>
+                        </select>
+                    </div>
+
+                    <div class="card-footer">
+                        <button type="button" class="btn-sm" onclick="copyCardQuote(${index})">📋 Copy báo giá</button>
+                        <button type="button" class="btn-sm btn-bill" onclick="showInvoice(${index})">🧾 Biên Lai</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        document.getElementById('totalSummary').innerText = `${filteredItems.length} khách • Tổng hoàn trả: ${formatVND(grandTotal)}`;
+    }
+
+    function escapeCsvField(value) {
+        let str = String(value === null || value === undefined ? '' : value);
+        if (/^[=+\-@\t\r]/.test(str)) {
+            str = "'" + str;
+        }
+        str = str.replace(/"/g, '""');
+        return `"${str}"`;
+    }
+
+    function exportToCSV() {
+        const failDateVal = document.getElementById('failDate').value.trim();
+        const { filteredItems } = getFilteredRecords();
+
+        if (filteredItems.length === 0) {
+            showToast('Không có dữ liệu để xuất CSV!', 'error');
+            return;
+        }
+
+        let csvContent = '\uFEFFTên khách hàng,Ngày đăng ký,Ngày hết hạn,Thời hạn (Tháng),Giá gốc (VND),Số ngày còn lại,Số tiền hoàn trả (VND),Trạng thái\n';
+
+        filteredItems.forEach(({ item, calculated, itemStatus }) => {
+            csvContent += [
+                escapeCsvField(item.name),
+                escapeCsvField(calculated.formattedRegDate),
+                escapeCsvField(calculated.expiryDateStr),
+                item.months,
+                calculated.realPrice,
+                calculated.daysRemaining,
+                calculated.refund,
+                escapeCsvField(itemStatus)
+            ].join(',') + '\n';
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `BaoCao_HoanTien_AnhDiepStudio_${failDateVal.replace(/\//g, '-')}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`📊 Đã xuất ${filteredItems.length} dòng ra CSV!`, 'success');
+    }
+</script>
+</body>
+</html>
